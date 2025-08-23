@@ -5,18 +5,24 @@
 pragma solidity ^0.8.7;
 
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 
-contract BoxV2 is Initializable {
+contract BoxV2 is Initializable, OwnableUpgradeable, UUPSUpgradeable {
     uint256 internal s_value;
 
     event ValueChanged(uint256 indexed oldValue, uint256 indexed newValue);
 
-    // constructor shouldn't exist! Use `initialize` instead!
-    // constructor() {}
-
-    function initialize() public initializer {
-
+    constructor() {
+        _disableInitializers();
     }
+
+    function initialize(address initialOwner) public initializer {
+        __Ownable_init(initialOwner);
+        __UUPSUpgradeable_init();
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}
 
     function store(uint256 value) public {
         uint256 oldValue = s_value;

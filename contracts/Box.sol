@@ -2,19 +2,30 @@
 // SPDX-License-Identifier: SEE LICENSE IN LICENSE
 pragma solidity ^0.8.7;
 
-import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import {OwnableUpgradeable} from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 
-contract Box is Initializable {
+contract Box is Initializable, OwnableUpgradeable, UUPSUpgradeable {
     uint256 internal s_value;
 
     event ValueChanged(uint256 indexed oldValue, uint256 indexed newValue);
 
-    // constructor shouldn't exist! Use `initialize` instead!
-    // constructor() {}
-
-    function initialize() public initializer {
-
+    // Constructor should call `_disableInitializers` 
+    constructor() {
+        _disableInitializers(); // Locks the contract to disable any future initializations, prevent data loss
     }
+
+    function initialize(address initialOwner) public initializer {
+        __Ownable_init(initialOwner); // Sets initial owner to `initialOwner`
+        __UUPSUpgradeable_init(); 
+    }
+
+    function _authorizeUpgrade(address newImplementation)
+        internal
+        override
+        onlyOwner
+    {}
 
     function store(uint256 value) public {
         uint256 oldValue = s_value;
